@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet - Menú Principal</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar navbar-expand-md navbar-custom">
+        <a class="navbar-brand" href="menu.html">AlkeWallet</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span style="color: white; font-size: 1.5rem;">☰</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="navbar-nav ml-auto">
+            <a class="nav-link active" href="menu.html">Inicio</a>
+            <a class="nav-link" href="depositar.html">Depositar</a>
+            <a class="nav-link" href="enviar_dinero.html">Transferencia</a>
+            <a class="nav-link" href="transacciones.html">Últimos movimientos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <h2>Menú Principal</h2>
+    <div class="form-group">
+      <label for="balance">Saldo Disponible:</label>
+      <h3 id="saldoMostrado">$0</h3>
+    </div>
+
+    <button onclick="redirigir('depositar.html', 'Depositar')" class="btn btn-danger">Depositar</button>
+    <button onclick="redirigir('enviar_dinero.html', 'Enviar Dinero')" class="btn btn-danger">Enviar Dinero</button>
+    <button onclick="redirigir('transacciones.html', 'Últimos Movimientos')" class="btn btn-secondary">Últimos Movimientos</button>
+  </div>
+
+  <!-- Grupo de Tarjetas -->
+  <div class="container" style="margin-top: 40px;">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <img src="img/Indicadores1.jpg" class="card-img-top" alt="Indicadores Económicos" onerror="this.src='https://via.placeholder.com/400x180?text=Indicadores+Económicos'">
+          <div class="card-body">
+            <h5 class="card-title">Indicadores Económicos</h5>
+            <p class="card-text">Estos son los indicadores económicos del 16 de Enero 2026</p>
+            <p class="card-text"><small class="text-body-secondary">Actualizado hace 1 minuto</small></p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <img src="img/NoticiasEcon.png" class="card-img-top" alt="Noticias Económicas" onerror="this.src='https://via.placeholder.com/400x180?text=Noticias+Económicas'">
+          <div class="card-body">
+            <h5 class="card-title">Invierte en Dólares</h5>
+            <p class="card-text">El dólar es una moneda fuerte y sigue entregando beneficios, conoce los mejores datos y consejos financieros</p>
+            <p class="card-text"><small class="text-body-secondary">Actualizado hace 2 minutos</small></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts de Bootstrap para el menú colapsable -->
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+  <script>
+    // Función para obtener parámetros de la URL
+    function obtenerParametro(nombre) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(nombre);
+    }
+
+    // Mostrar el saldo al cargar la página
+    window.onload = function () {
+      const saldoParam = obtenerParametro('saldo');
+      const saldoMostrado = document.getElementById('saldoMostrado');
+
+      if (saldoParam) {
+        saldoMostrado.innerHTML = '$' + parseFloat(saldoParam).toLocaleString();
+      } else {
+        saldoMostrado.innerHTML = '$0';
+      }
+      
+      // Activar el enlace correspondiente según la página actual
+      const currentPage = window.location.pathname.split('/').pop();
+      const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+      
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === currentPage) {
+          link.classList.add('active');
+        }
+      });
+    };
+
+    function redirigir(pagina, nombre) {
+      // Obtener el saldo actual para pasarlo a la siguiente página
+      const saldoParam = obtenerParametro('saldo');
+      const saldoMostrado = document.getElementById('saldoMostrado');
+      
+      let saldoActual = 0;
+      if (saldoParam) {
+        saldoActual = parseFloat(saldoParam);
+      } else {
+        // Extraer el número del saldo mostrado
+        const textoSaldo = saldoMostrado.textContent;
+        const numeroSaldo = textoSaldo.replace('$', '').replace(/\./g, '');
+        saldoActual = parseFloat(numeroSaldo) || 0;
+      }
+      
+      alert('Redirigiendo a ' + nombre);
+      window.location.href = pagina + '?saldo=' + saldoActual;
+    }
+  </script>
+</body>
+</html>

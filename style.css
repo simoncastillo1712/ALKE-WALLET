@@ -1,0 +1,362 @@
+/* style.css - Estilos para AlkeWallet */
+/* ========================================== */
+
+/* 1. ESTILOS GENERALES */
+/* 1. ESTILOS GENERALES - MODIFICADO PARA FONDO */
+body {
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  background-image: url('fondo app.jpg'); /* Añade tu imagen aquí */
+  background-size: cover; /* Ajusta la imagen para cubrir todo */
+  background-attachment: fixed; /* Fondo fijo al hacer scroll */
+  background-position: center center; /* Centra la imagen */
+  background-repeat: no-repeat; /* Evita que se repita */
+  min-height: 100vh; /* Asegura que el fondo cubra toda la altura */
+}
+
+/* Agregar transparencia a los contenedores para mejor legibilidad */
+.main-content, 
+#loginForm,
+.card,
+#sendMoneyForm,
+.card-body {
+  background-color: rgba(255, 255, 255, 0.85) !important; /* Fondo blanco semi-transparente */
+  backdrop-filter: blur(5px); /* Efecto de desenfoque para mejor legibilidad */
+  border-radius: 10px;
+}
+
+/* Mejorar contraste en la barra de navegación */
+.navbar-custom {
+  background-color: rgba(220, 53, 69, 0.9) !important; /* Rojo con transparencia */
+  backdrop-filter: blur(10px);
+}
+
+/* Mejorar contraste en formularios */
+.form-control {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Estilos específicos para la página de login */
+.header-login {
+  background-color: rgba(220, 53, 69, 0.85) !important; /* Rojo con transparencia */
+  backdrop-filter: blur(10px);
+}
+
+/* Asegurar que las tarjetas en menú principal sean legibles */
+.card {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 2. CONTENEDORES PRINCIPALES */
+.main-content {
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 20px;
+}
+
+/* 3. ESTILOS PARA BOTONES */
+.btn {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+  font-weight: 500;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+}
+
+/* 4. ESTILOS PARA LA BARRA DE NAVEGACIÓN */
+.navbar-custom {
+  background-color: #dc3545 !important; /* Rojo de AlkeWallet */
+  border-radius: 8px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 10px 15px;
+}
+
+.navbar-custom .navbar-brand {
+  color: white !important;
+  font-weight: bold;
+  font-size: 1.5rem;
+}
+
+.navbar-custom .navbar-nav .nav-link {
+  color: white !important;
+  font-weight: 500;
+  padding: 10px 15px;
+  margin: 0 5px;
+  border-radius: 5px;
+  transition: all 0.3s ease;
+}
+
+.navbar-custom .navbar-nav .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+.navbar-custom .navbar-nav .nav-link.active {
+  background-color: #495057 !important; /* Gris oscuro para enlace activo */
+  color: white !important;
+}
+
+/* Botón hamburguesa personalizado */
+.navbar-custom .navbar-toggler {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* 5. ESTILOS PARA FORMULARIOS */
+.form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+  color: #333;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 5px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.form-control:focus {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+  outline: none;
+}
+
+/* 6. ESTILOS PARA TARJETAS (MENÚ PRINCIPAL) */
+.card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  transition: transform 0.3s ease;
+  height: 100%;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card-img-top {
+  height: 180px;
+  object-fit: cover;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.card-title {
+  color: #333;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.card-text {
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 7. ESTILOS ESPECÍFICOS PARA ENVIAR DINERO */
+.contacto-seleccionado {
+  background-color: #e0f7fa !important;
+  border-left: 4px solid #007bff !important;
+}
+
+.list-group-item {
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-radius: 5px !important;
+  margin-bottom: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.list-group-item:hover {
+  background-color: #f8f9fa;
+}
+
+.contact-info {
+  padding: 5px 0;
+}
+
+.contact-name {
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.contact-details {
+  font-size: 0.9em;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* 8. ESTILOS PARA TRANSACCIONES */
+.movimiento-detalle {
+  font-size: 0.9em;
+  color: #666;
+  margin-top: 5px;
+}
+
+.movimiento-fecha {
+  font-size: 0.8em;
+  color: #999;
+  text-align: right;
+}
+
+.ultima-transaccion {
+  background-color: #e8f4f8 !important;
+  border-left: 4px solid #17a2b8 !important;
+}
+
+.deposito {
+  border-left-color: #28a745 !important;
+  background-color: rgba(40, 167, 69, 0.05) !important;
+}
+
+.transferencia {
+  border-left-color: #dc3545 !important;
+  background-color: rgba(220, 53, 69, 0.05) !important;
+}
+
+/* 9. ESTILOS PARA SALDO */
+.saldo-disponible {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #28a745;
+  margin: 10px 0;
+}
+
+/* 10. RESPONSIVIDAD */
+@media (max-width: 768px) {
+  body {
+    padding: 15px;
+  }
+  
+  .navbar-custom .navbar-nav {
+    text-align: center;
+    margin-top: 10px;
+  }
+  
+  .navbar-custom .navbar-nav .nav-link {
+    margin: 5px 0;
+    display: block;
+  }
+  
+  .main-content {
+    max-width: 100%;
+    padding: 15px;
+  }
+  
+  .card {
+    margin-bottom: 15px;
+  }
+  
+  .container {
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 576px) {
+  body {
+    padding: 10px;
+  }
+  
+  .card-img-top {
+    height: 150px;
+  }
+  
+  .main-content {
+    padding: 10px;
+  }
+  
+  .navbar-custom {
+    padding: 8px 10px;
+  }
+}
+
+/* 11. UTILIDADES */
+.text-center {
+  text-align: center;
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+.mb-20 {
+  margin-bottom: 20px;
+}
+
+/* 12. ESTILOS PARA PÁGINA DE LOGIN */
+.login-page .container {
+  max-width: 400px;
+  margin: 50px auto;
+  text-align: center;
+}
+
+.login-page .btn {
+  margin-top: 15px;
+}
+
+/* Estilos adicionales para mantener consistencia */
+
+/* Estilos para la página de Enviar Dinero */
+#sendMoneyForm {
+  background-color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Estilos para la página de Transacciones */
+.card .list-group-item {
+  border-left: none;
+  border-right: none;
+}
+
+.card .list-group-item:first-child {
+  border-top: none;
+}
+
+.card .list-group-item:last-child {
+  border-bottom: none;
+}
+
+/* Mejora visual para saldo */
+.saldo-disponible {
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 1px solid #e9ecef;
+}
+
+/* Estilo para mensajes vacíos */
+.text-muted {
+  color: #6c757d !important;
+}

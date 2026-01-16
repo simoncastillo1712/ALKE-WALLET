@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet - Depositar</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar navbar-expand-md navbar-custom">
+        <a class="navbar-brand" href="menu.html">AlkeWallet</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span style="color: white; font-size: 1.5rem;">☰</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="navbar-nav ml-auto">
+            <a class="nav-link" href="menu.html">Inicio</a>
+            <a class="nav-link active" href="depositar.html">Depositar</a>
+            <a class="nav-link" href="enviar_dinero.html">Transferencia</a>
+            <a class="nav-link" href="transacciones.html">Últimos movimientos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <h2>Depositar</h2>
+    
+    <div class="form-group">
+      <label for="depositAmount">Monto a depositar:</label>
+      <input type="number" class="form-control" id="depositAmount" placeholder="Ingrese sólo números" min="1">
+    </div>
+    
+    <button onclick="realizarDeposito()" class="btn btn-danger">Realizar depósito</button>
+    <button onclick="volverMenu()" class="btn btn-secondary">Volver al Menú Principal</button>
+  </div>
+
+  <!-- Scripts de Bootstrap para el menú colapsable -->
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+  <script>
+    // Obtener el saldo actual de la URL si existe
+    function obtenerSaldoActual() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const saldo = urlParams.get('saldo');
+      return saldo ? parseFloat(saldo) : 0;
+    }
+    
+    // Saldo actual
+    let saldoTotal = obtenerSaldoActual();
+    
+    function realizarDeposito() {
+      let montoInput = document.getElementById('depositAmount');
+      let monto = parseFloat(montoInput.value);
+
+      if (isNaN(monto) || monto <= 0) {
+        alert('Por favor, ingresa un monto válido');
+        return;
+      }
+
+      // Sumar el monto al saldo total
+      saldoTotal = saldoTotal + monto;
+
+      alert('Depósito realizado correctamente\nNuevo saldo total: $' + saldoTotal.toLocaleString());
+
+      montoInput.value = '';
+    }
+    
+    function volverMenu() {
+      // Redirigir al menú con el saldo actualizado como parámetro
+      window.location.href = 'menu.html?saldo=' + saldoTotal;
+    }
+  </script>
+</body>
+</html>

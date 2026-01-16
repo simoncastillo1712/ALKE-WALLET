@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet - Enviar Dinero</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar navbar-expand-md navbar-custom">
+        <a class="navbar-brand" href="menu.html">AlkeWallet</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" 
+          aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span style="color: white; font-size: 1.5rem;">☰</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="navbar-nav ml-auto">
+            <a class="nav-link" href="menu.html">Inicio</a>
+            <a class="nav-link" href="depositar.html">Depositar</a>
+            <a class="nav-link active" href="enviar_dinero.html">Transferencia</a>
+            <a class="nav-link" href="transacciones.html">Últimos movimientos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container main-content">
+    <h2 class="text-center mb-4">Enviar Dinero</h2>
+    
+    <!-- Mostrar saldo actual -->
+    <div class="saldo-disponible text-center mb-4">
+      <small>Saldo disponible:</small><br>
+      <span id="saldoMostrado" style="font-size: 1.8rem; color: #28a745;">$0</span>
+    </div>
+    
+    <!-- Formulario para buscar y enviar dinero -->
+    <div id="sendMoneyForm">
+      <div class="form-group">
+        <label for="searchContact">Buscar en la agenda de destinatarios:</label>
+        <input type="text" class="form-control" id="searchContact" placeholder="Ingrese nombre contacto">
+      </div>
+      
+      <button type="button" class="btn btn-warning mb-4" onclick="mostrarFormularioContacto()">Agregar nuevo contacto</button>
+      
+      <h4 class="mb-3">Contactos</h4>
+      <ul id="contactList" class="list-group mb-4">
+        <!-- Contactos existentes -->
+        <li class="list-group-item" onclick="seleccionarContacto(this, 'Juan Perez', '123456789', 'Itaú', 'Juanano')">
+          <div class="contact-info">
+            <span class="contact-name">Juan Perez</span><br>
+            <span class="contact-details">N° Cta Cte: 123456789 <br> RUT:13.556.765-8 <br>Banco: Itaú <br> Alias: Juanano</span>
+          </div>
+        </li>
+        <li class="list-group-item" onclick="seleccionarContacto(this, 'Juanita Los Palotes', '98753432', 'Chile', 'Sra. Juanita')">
+          <div class="contact-info">
+            <span class="contact-name">Juanita Los Palotes</span><br>
+            <span class="contact-details">N° Cta Cte: 98753432 <br> RUT:3.667.758-9 <br>Banco: Chile <br> Alias: Sra. Juanita</span>
+          </div>
+        </li>
+      </ul>
+      
+      <!-- Formulario para agregar nuevo contacto -->
+      <div id="formularioContacto" style="display: none; margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 5px;">
+        <h4>Nuevo Contacto</h4>
+        <div class="form-group">
+          <label for="nombreContacto">Nombre y apellido:</label>
+          <input type="text" class="form-control" id="nombreContacto" placeholder="Ingrese nombre y apellido">
+        </div>
+        <div class="form-group">
+          <label for="rutContacto">RUT:</label>
+          <input type="text" class="form-control" id="rutContacto" placeholder="Ingrese RUT (ej: 12.345.678-9)">
+        </div>
+        <div class="form-group">
+          <label for="cuentaContacto">Número de Cuenta:</label>
+          <input type="text" class="form-control" id="cuentaContacto" placeholder="Ingrese número de cuenta">
+        </div>
+        <div class="form-group">
+          <label for="aliasContacto">Alias:</label>
+          <input type="text" class="form-control" id="aliasContacto" placeholder="Ingrese alias">
+        </div>
+        <div class="form-group">
+          <label for="bancoContacto">Nombre del Banco:</label>
+          <input type="text" class="form-control" id="bancoContacto" placeholder="Ingrese banco">
+        </div>
+        <button type="button" class="btn btn-success" onclick="agregarContacto()">Guardar Contacto</button>
+        <button type="button" class="btn btn-secondary" onclick="ocultarFormularioContacto()">Cancelar</button>
+      </div>
+      
+      <!-- Campo para monto a enviar -->
+      <div class="form-group mt-4">
+        <label for="montoEnviar">Monto a enviar:</label>
+        <input type="number" class="form-control" id="montoEnviar" placeholder="Ingrese monto" min="1">
+      </div>
+      
+      <button type="button" class="btn btn-danger btn-block mb-3" onclick="enviarDinero()">Enviar dinero</button>
+      <button onclick="volverMenu()" class="btn btn-secondary btn-block">Volver al Menú Principal</button>
+    </div>
+  </div>
+
+  <!-- Scripts de Bootstrap para el menú colapsable -->
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+  <script>
+    // Variables globales
+    let contactoSeleccionado = null;
+    let saldoActual = 0;
+    
+    // Obtener el saldo de la URL al cargar la página
+    function obtenerSaldoDeURL() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const saldoParam = urlParams.get('saldo');
+      return saldoParam ? parseFloat(saldoParam) : 0;
+    }
+    
+    // Al cargar la página
+    window.onload = function() {
+      saldoActual = obtenerSaldoDeURL();
+      // Mostrar saldo
+      document.getElementById('saldoMostrado').textContent = '$' + saldoActual.toLocaleString();
+      
+      // Activar el enlace correspondiente según la página actual
+      const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === 'enviar_dinero.html') {
+          link.classList.add('active');
+        }
+      });
+    };
+    
+    // Mostrar formulario para agregar contacto
+    function mostrarFormularioContacto() {
+      document.getElementById('formularioContacto').style.display = 'block';
+    }
+    
+    // Ocultar formulario de contacto
+    function ocultarFormularioContacto() {
+      document.getElementById('formularioContacto').style.display = 'none';
+      // Limpiar campos
+      document.getElementById('nombreContacto').value = '';
+      document.getElementById('rutContacto').value = '';
+      document.getElementById('cuentaContacto').value = '';
+      document.getElementById('aliasContacto').value = '';
+      document.getElementById('bancoContacto').value = '';
+    }
+    
+    // Agregar nuevo contacto a la lista
+    function agregarContacto() {
+      const nombre = document.getElementById('nombreContacto').value;
+      const rut = document.getElementById('rutContacto').value;
+      const cuenta = document.getElementById('cuentaContacto').value;
+      const alias = document.getElementById('aliasContacto').value;
+      const banco = document.getElementById('bancoContacto').value;
+      
+      // Validar campos
+      if (!nombre || !rut || !cuenta || !alias || !banco) {
+        alert(' Por favor, complete todos los campos');
+        return;
+      }
+      
+      // Crear nuevo elemento de contacto
+      const listaContactos = document.getElementById('contactList');
+      const nuevoContacto = document.createElement('li');
+      nuevoContacto.className = 'list-group-item';
+      nuevoContacto.onclick = function() {
+        seleccionarContacto(this, nombre, cuenta, banco, alias);
+      };
+      
+      nuevoContacto.innerHTML = `
+        <div class="contact-info">
+          <span class="contact-name">${nombre}</span><br>
+          <span class="contact-details">N° Cta Cte: ${cuenta} <br> RUT: ${rut} <br>Banco: ${banco} <br> Alias: ${alias}</span>
+        </div>
+      `;
+      
+      listaContactos.appendChild(nuevoContacto);
+      
+      // Mostrar mensaje de éxito
+      alert('✅ Contacto agregado exitosamente: ' + nombre);
+      
+      // Ocultar formulario y limpiar campos
+      ocultarFormularioContacto();
+    }
+    
+    // Seleccionar un contacto de la lista
+    function seleccionarContacto(elemento, nombre, cuenta, banco, alias) {
+      // Quitar selección anterior
+      const elementos = document.querySelectorAll('#contactList li');
+      elementos.forEach(item => {
+        item.classList.remove('contacto-seleccionado');
+      });
+      
+      // Seleccionar nuevo contacto
+      elemento.classList.add('contacto-seleccionado');
+      contactoSeleccionado = {
+        nombre: nombre,
+        cuenta: cuenta,
+        banco: banco,
+        alias: alias
+      };
+    }
+    
+    // Función para enviar dinero
+    function enviarDinero() {
+      // Verificar que se haya seleccionado un contacto
+      if (!contactoSeleccionado) {
+        alert('Por favor, seleccione un contacto de la lista');
+        return;
+      }
+      
+      // Obtener el monto a enviar
+      const montoInput = document.getElementById('montoEnviar');
+      const monto = parseFloat(montoInput.value);
+      
+      // Validar el monto
+      if (isNaN(monto) || monto <= 0) {
+        alert('Por favor, ingrese un monto válido');
+        return;
+      }
+      
+      // Verificar que haya saldo suficiente
+      if (monto > saldoActual) {
+        alert('Saldo insuficiente. Su saldo actual es: $' + saldoActual.toLocaleString());
+        return;
+      }
+      
+      // Mostrar confirmación
+      const confirmacion = confirm(`¿Confirma enviar $${monto.toLocaleString()} a ${contactoSeleccionado.nombre}?`);
+      
+      if (confirmacion) {
+        // Calcular nuevo saldo
+        const nuevoSaldo = saldoActual - monto;
+
+        // Guardar la transacción en localStorage
+        guardarTransaccion('transferencia', `Transferencia enviada a ${contactoSeleccionado.nombre}`, -monto, `A: ${contactoSeleccionado.nombre} (${contactoSeleccionado.alias})`);
+
+        // Mostrar mensaje de éxito
+        alert(`Dinero enviado correctamente a ${contactoSeleccionado.nombre}\nNuevo saldo: $${nuevoSaldo.toLocaleString()}`);
+
+        // Redirigir al menú con el nuevo saldo
+        window.location.href = `menu.html?saldo=${nuevoSaldo}`;
+      }
+    }
+    
+    // Función para guardar transacción en localStorage
+    function guardarTransaccion(tipo, descripcion, monto, detalle) {
+      const transacciones = JSON.parse(localStorage.getItem('transacciones')) || [];
+      const nuevaTransaccion = {
+        tipo: tipo,
+        descripcion: descripcion,
+        monto: monto,
+        fecha: new Date().toISOString(),
+        detalle: detalle
+      };
+      transacciones.push(nuevaTransaccion);
+      localStorage.setItem('transacciones', JSON.stringify(transacciones));
+    }
+
+    // Volver al menú principal con el saldo actual
+    function volverMenu() {
+      window.location.href = `menu.html?saldo=${saldoActual}`;
+    }
+  </script>
+</body>
+</html>

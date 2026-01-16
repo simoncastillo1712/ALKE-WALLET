@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wallet - Últimos Movimientos</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar navbar-expand-md navbar-custom">
+        <a class="navbar-brand" href="menu.html">AlkeWallet</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" 
+          aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span style="color: white; font-size: 1.5rem;">☰</span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <div class="navbar-nav ml-auto">
+            <a class="nav-link" href="menu.html">Inicio</a>
+            <a class="nav-link" href="depositar.html">Depositar</a>
+            <a class="nav-link" href="enviar_dinero.html">Transferencia</a>
+            <a class="nav-link active" href="transacciones.html">Últimos movimientos</a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container main-content">
+    <h2 class="text-center mb-4">Últimos Movimientos</h2>
+    
+    <!-- Mostrar saldo actual -->
+    <div class="saldo-disponible text-center mb-4">
+      <small>Saldo disponible:</small><br>
+      <span id="saldoActual" style="font-size: 1.8rem; color: #28a745;">$0</span>
+    </div>
+    
+    <!-- Lista de movimientos -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Historial de transacciones</h5>
+        <ul class="list-group" id="listaMovimientos">
+          <!-- Los movimientos se generarán dinámicamente -->
+        </ul>
+      </div>
+    </div>
+    
+    <button onclick="volverMenu()" class="btn btn-secondary btn-block">Volver al Menú Principal</button>
+  </div>
+
+  <!-- Scripts de Bootstrap para el menú colapsable -->
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+
+  <script>
+    // Obtener el saldo de la URL
+    function obtenerSaldoDeURL() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const saldoParam = urlParams.get('saldo');
+      return saldoParam ? parseFloat(saldoParam) : 0;
+    }
+    
+    // Función para obtener movimientos desde localStorage
+    function obtenerMovimientos() {
+      const transaccionesGuardadas = JSON.parse(localStorage.getItem('transacciones')) || [];
+      // Convertir fechas a formato compatible
+      return transaccionesGuardadas.map(t => ({
+        ...t,
+        fecha: t.fecha.replace('T', ' ').replace('Z', '').split('.')[0] // Formato YYYY-MM-DD HH:MM:SS
+      }));
+    }
+    
+    // Función para formatear el monto
+    function formatearMonto(monto) {
+      const simbolo = monto >= 0 ? '+ $' : '- $';
+      const valor = Math.abs(monto).toLocaleString();
+      return simbolo + valor;
+    }
+    
+    // Función para formatear la fecha
+    function formatearFecha(fechaStr) {
+      const fecha = new Date(fechaStr);
+      return fecha.toLocaleDateString('es-CL') + ' ' + fecha.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+    }
+    
+    // Función para mostrar los movimientos
+    function mostrarMovimientos() {
+      const lista = document.getElementById('listaMovimientos');
+      lista.innerHTML = '';
+
+      // Obtener movimientos desde localStorage
+      const movimientos = obtenerMovimientos();
+
+      // Si no hay movimientos
+      if (movimientos.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'list-group-item text-center text-muted py-4';
+        li.textContent = 'No hay movimientos registrados';
+        lista.appendChild(li);
+        return;
+      }
+
+      // Ordenar movimientos por fecha (más reciente primero)
+      const movimientosOrdenados = movimientos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+      movimientosOrdenados.forEach((movimiento, index) => {
+        const li = document.createElement('li');
+        li.className = `list-group-item ${movimiento.tipo}`;
+        
+        // Destacar la última transacción
+        if (index === 0) {
+          li.classList.add('ultima-transaccion');
+        }
+
+        li.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <strong>${movimiento.descripcion}</strong>
+              <div class="movimiento-detalle">${movimiento.detalle}</div>
+            </div>
+            <div style="text-align: right;">
+              <span style="font-weight: bold; color: ${movimiento.monto >= 0 ? '#28a745' : '#dc3545'}">
+                ${formatearMonto(movimiento.monto)}
+              </span>
+              <div class="movimiento-fecha">${formatearFecha(movimiento.fecha)}</div>
+            </div>
+          </div>
+        `;
+
+        lista.appendChild(li);
+      });
+    }
+    
+    // Función para volver al menú
+    function volverMenu() {
+      const saldoActual = obtenerSaldoDeURL();
+      window.location.href = `menu.html?saldo=${saldoActual}`;
+    }
+    
+    // Al cargar la página
+    window.onload = function() {
+      const saldo = obtenerSaldoDeURL();
+      document.getElementById('saldoActual').textContent = '$' + saldo.toLocaleString();
+      mostrarMovimientos();
+      
+      // Activar el enlace correspondiente según la página actual
+      const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === 'transacciones.html') {
+          link.classList.add('active');
+        }
+      });
+    };
+  </script>
+</body>
+</html>

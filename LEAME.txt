@@ -1,0 +1,3 @@
+Esta aplicación utiliza los datos de prueba
+correo electrónico: admin@gmail.com
+contraseña: 1234
