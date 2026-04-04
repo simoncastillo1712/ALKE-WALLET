@@ -45,11 +45,25 @@
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 
   <script>
-    // Obtener el saldo actual de la URL si existe
+    const SALDO_KEY = 'saldoTotal';
+
+    // Obtener el saldo actual de la URL si existe y respaldarlo en localStorage
     function obtenerSaldoActual() {
       const urlParams = new URLSearchParams(window.location.search);
-      const saldo = urlParams.get('saldo');
-      return saldo ? parseFloat(saldo) : 0;
+      const saldoUrl = urlParams.get('saldo');
+      const saldoGuardado = localStorage.getItem(SALDO_KEY);
+
+      if (saldoUrl !== null && !isNaN(parseFloat(saldoUrl))) {
+        const saldo = parseFloat(saldoUrl);
+        localStorage.setItem(SALDO_KEY, saldo.toString());
+        return saldo;
+      }
+
+      return saldoGuardado ? parseFloat(saldoGuardado) : 0;
+    }
+
+    function guardarSaldoActualizado() {
+      localStorage.setItem(SALDO_KEY, saldoTotal.toString());
     }
     
     // Saldo actual
@@ -66,6 +80,7 @@
 
       // Sumar el monto al saldo total
       saldoTotal = saldoTotal + monto;
+      guardarSaldoActualizado();
 
       alert('Depósito realizado correctamente\nNuevo saldo total: $' + saldoTotal.toLocaleString());
 
@@ -74,6 +89,7 @@
     
     function volverMenu() {
       // Redirigir al menú con el saldo actualizado como parámetro
+      guardarSaldoActualizado();
       window.location.href = 'menu.html?saldo=' + saldoTotal;
     }
   </script>

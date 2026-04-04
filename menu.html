@@ -72,27 +72,44 @@
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 
   <script>
+    const SALDO_KEY = 'saldoTotal';
+
     // Función para obtener parámetros de la URL
     function obtenerParametro(nombre) {
       const urlParams = new URLSearchParams(window.location.search);
       return urlParams.get(nombre);
     }
 
+    function obtenerSaldoPersistido() {
+      const saldoGuardado = localStorage.getItem(SALDO_KEY);
+      return saldoGuardado ? parseFloat(saldoGuardado) : 0;
+    }
+
+    function guardarSaldo(saldo) {
+      localStorage.setItem(SALDO_KEY, saldo.toString());
+    }
+
+    function obtenerSaldoActual() {
+      const saldoParam = obtenerParametro('saldo');
+      if (saldoParam !== null && !isNaN(parseFloat(saldoParam))) {
+        const saldoDesdeUrl = parseFloat(saldoParam);
+        guardarSaldo(saldoDesdeUrl);
+        return saldoDesdeUrl;
+      }
+      return obtenerSaldoPersistido();
+    }
+
     // Mostrar el saldo al cargar la página
     window.onload = function () {
-      const saldoParam = obtenerParametro('saldo');
       const saldoMostrado = document.getElementById('saldoMostrado');
+      const saldoActual = obtenerSaldoActual();
 
-      if (saldoParam) {
-        saldoMostrado.innerHTML = '$' + parseFloat(saldoParam).toLocaleString();
-      } else {
-        saldoMostrado.innerHTML = '$0';
-      }
-      
+      saldoMostrado.innerHTML = '$' + saldoActual.toLocaleString();
+
       // Activar el enlace correspondiente según la página actual
       const currentPage = window.location.pathname.split('/').pop();
       const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
-      
+
       navLinks.forEach(link => {
         link.classList.remove('active');
         if (link.getAttribute('href') === currentPage) {
@@ -102,20 +119,9 @@
     };
 
     function redirigir(pagina, nombre) {
-      // Obtener el saldo actual para pasarlo a la siguiente página
-      const saldoParam = obtenerParametro('saldo');
-      const saldoMostrado = document.getElementById('saldoMostrado');
-      
-      let saldoActual = 0;
-      if (saldoParam) {
-        saldoActual = parseFloat(saldoParam);
-      } else {
-        // Extraer el número del saldo mostrado
-        const textoSaldo = saldoMostrado.textContent;
-        const numeroSaldo = textoSaldo.replace('$', '').replace(/\./g, '');
-        saldoActual = parseFloat(numeroSaldo) || 0;
-      }
-      
+      const saldoActual = obtenerSaldoActual();
+      guardarSaldo(saldoActual);
+
       alert('Redirigiendo a ' + nombre);
       window.location.href = pagina + '?saldo=' + saldoActual;
     }

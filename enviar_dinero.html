@@ -107,20 +107,36 @@
   <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
 
   <script>
+    const SALDO_KEY = 'saldoTotal';
+
     // Variables globales
     let contactoSeleccionado = null;
     let saldoActual = 0;
     
-    // Obtener el saldo de la URL al cargar la página
-    function obtenerSaldoDeURL() {
+    // Obtener saldo desde URL o localStorage
+    function obtenerSaldoActual() {
       const urlParams = new URLSearchParams(window.location.search);
       const saldoParam = urlParams.get('saldo');
-      return saldoParam ? parseFloat(saldoParam) : 0;
+      const saldoGuardado = localStorage.getItem(SALDO_KEY);
+
+      if (saldoParam !== null && !isNaN(parseFloat(saldoParam))) {
+        const saldo = parseFloat(saldoParam);
+        localStorage.setItem(SALDO_KEY, saldo.toString());
+        return saldo;
+      }
+
+      return saldoGuardado ? parseFloat(saldoGuardado) : 0;
+    }
+
+    function guardarSaldoActual() {
+      localStorage.setItem(SALDO_KEY, saldoActual.toString());
     }
     
     // Al cargar la página
     window.onload = function() {
-      saldoActual = obtenerSaldoDeURL();
+      saldoActual = obtenerSaldoActual();
+      guardarSaldoActual();
+
       // Mostrar saldo
       document.getElementById('saldoMostrado').textContent = '$' + saldoActual.toLocaleString();
       
@@ -234,17 +250,18 @@
       const confirmacion = confirm(`¿Confirma enviar $${monto.toLocaleString()} a ${contactoSeleccionado.nombre}?`);
       
       if (confirmacion) {
-        // Calcular nuevo saldo
-        const nuevoSaldo = saldoActual - monto;
+        // Calcular y guardar nuevo saldo
+        saldoActual = saldoActual - monto;
+        guardarSaldoActual();
 
         // Guardar la transacción en localStorage
         guardarTransaccion('transferencia', `Transferencia enviada a ${contactoSeleccionado.nombre}`, -monto, `A: ${contactoSeleccionado.nombre} (${contactoSeleccionado.alias})`);
 
         // Mostrar mensaje de éxito
-        alert(`Dinero enviado correctamente a ${contactoSeleccionado.nombre}\nNuevo saldo: $${nuevoSaldo.toLocaleString()}`);
+        alert(`Dinero enviado correctamente a ${contactoSeleccionado.nombre}\nNuevo saldo: $${saldoActual.toLocaleString()}`);
 
         // Redirigir al menú con el nuevo saldo
-        window.location.href = `menu.html?saldo=${nuevoSaldo}`;
+        window.location.href = `menu.html?saldo=${saldoActual}`;
       }
     }
     
@@ -264,6 +281,7 @@
 
     // Volver al menú principal con el saldo actual
     function volverMenu() {
+      guardarSaldoActual();
       window.location.href = `menu.html?saldo=${saldoActual}`;
     }
   </script>
